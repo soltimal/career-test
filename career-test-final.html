@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 직업 유형 테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f5f2eb;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --muted: #888880;
+  --border: #e0dbd0;
+  --corp: #2d5a3d;
+  --consult: #1a3a5c;
+  --finance: #7a3a1a;
+  --startup: #5a1a5a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(45,90,61,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(90,26,90,0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 620px;
+  position: relative;
+}
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active {
+  display: block;
+  animation: fadeIn 0.45s cubic-bezier(.22,.68,0,1.2) both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── INTRO ── */
+.intro-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.intro-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(4rem, 13vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  margin-bottom: 28px;
+  color: var(--text);
+}
+
+.intro-title em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.intro-body {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #555;
+  margin-bottom: 36px;
+  max-width: 440px;
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 44px;
+}
+
+.type-card {
+  padding: 14px 18px;
+  border: 1.5px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  border-radius: 4px;
+}
+
+.type-card .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-corp    { background: var(--corp); }
+.dot-consult { background: var(--consult); }
+.dot-finance { background: var(--finance); }
+.dot-startup { background: var(--startup); }
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 40px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.1s;
+}
+.start-btn:hover { background: #333; transform: translateY(-2px); }
+.start-btn:active { transform: translateY(0); }
+
+/* ── QUESTION ── */
+.q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+
+.q-progress-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+
+.q-progress-bar {
+  width: 180px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.q-progress-fill {
+  height: 100%;
+  background: var(--text);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+.q-text {
+  font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+  font-weight: 900;
+  line-height: 1.4;
+  margin-bottom: 32px;
+  letter-spacing: -0.02em;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  padding: 18px 22px;
+  background: white;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.option:hover {
+  border-color: var(--text);
+  background: #fafaf8;
+  transform: translateX(4px);
+}
+
+.option.selected {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ── RESULT ── */
+.result-wrap {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.result-header {
+  padding: 48px 40px 40px;
+  position: relative;
+}
+
+.result-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 40px; right: 40px;
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+}
+
+.result-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.result-emoji {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.result-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.03em;
+  margin-bottom: 12px;
+}
+
+.result-subtitle {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.result-body {
+  padding: 36px 40px;
+  background: white;
+}
+
+.result-desc {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #444;
+  margin-bottom: 28px;
+}
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.trait {
+  padding: 5px 13px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.result-footer {
+  padding: 24px 40px 36px;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+}
+
+.retry-btn {
+  flex: 1;
+  padding: 14px;
+  background: var(--text);
+  color: white;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: opacity 0.2s;
+  letter-spacing: 0.02em;
+}
+.retry-btn:hover { opacity: 0.8; }
+
+/* result themes */
+.theme-corp    .result-header { background: var(--corp); color: white; }
+.theme-consult .result-header { background: var(--consult); color: white; }
+.theme-finance .result-header { background: var(--finance); color: white; }
+.theme-startup .result-header { background: var(--startup); color: white; }
+
+@media (max-width: 480px) {
+  .result-header, .result-body, .result-footer { padding-left: 24px; padding-right: 24px; }
+  .type-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-eyebrow">Career Type Test · 11Q</div>
+    <h1 class="intro-title">나의<br><em>직업</em><br>유형은?</h1>
+    <p class="intro-body">
+      11개의 질문으로 나에게 맞는 커리어 방향을 알아보세요.<br>
+      4가지 유형 중 딱 하나의 결과가 나옵니다.
+    </p>
+    <div class="type-grid">
+      <div class="type-card"><span class="dot dot-corp"></span>대기업</div>
+      <div class="type-card"><span class="dot dot-consult"></span>컨설팅</div>
+      <div class="type-card"><span class="dot dot-finance"></span>금융권</div>
+      <div class="type-card"><span class="dot dot-startup"></span>창업 / 스타트업</div>
+    </div>
+    <button class="start-btn" onclick="startTest()">테스트 시작 →</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="q-header">
+      <div class="q-progress-text" id="q-num">Q1 / 11</div>
+      <div class="q-progress-bar">
+        <div class="q-progress-fill" id="q-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-wrap" id="result-wrap">
+      <div class="result-header" id="result-header">
+        <div class="result-eyebrow" id="result-eyebrow"></div>
+        <span class="result-emoji" id="result-emoji"></span>
+        <div class="result-title" id="result-title"></div>
+        <div class="result-subtitle" id="result-subtitle"></div>
+      </div>
+      <div class="result-body">
+        <p class="result-desc" id="result-desc"></p>
+        <div class="traits" id="result-traits"></div>
+      </div>
+      <div class="result-footer">
+        <button class="retry-btn" onclick="restart()">↺ 다시 테스트하기</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "팀프로젝트 첫 모임, 나는 제일 먼저…",
+    options: [
+      { text: "역할 분담표를 만들고 일정을 정리한다.", type: "corp" },
+      { text: "기존과 다른 신선한 방향을 제안한다.", type: "startup" },
+      { text: "주제를 분석해서 핵심 문제가 뭔지 먼저 파악한다.", type: "consult" },
+      { text: "이 주제로 어떤 데이터를 쓸 수 있는지 먼저 찾아본다.", type: "finance" },
+    ]
+  },
+  {
+    text: "시험 기간, 나의 공부 스타일은?",
+    options: [
+      { text: "핵심 개념과 출제 패턴을 분석해서 전략적으로 공부한다.", type: "consult" },
+      { text: "밤새 몰아치며 끝낸다, 위기에 강하다.", type: "startup" },
+      { text: "전 범위 꼼꼼히 정리하고 체계적으로 공부한다.", type: "corp" },
+      { text: "힘들어도 결과가 확실히 보상받는 과목이 제일 동기부여된다.", type: "finance" },
+    ]
+  },
+  {
+    text: "나에게 일의 가장 큰 동기는?",
+    options: [
+      { text: "내 아이디어로 세상을 바꾸는 것", type: "startup" },
+      { text: "안정적인 성장과 탄탄한 커리어 경력", type: "corp" },
+      { text: "열심히 한 만큼 연봉과 커리어로 확실히 돌아오는 것", type: "finance" },
+      { text: "다양한 산업과 문제를 경험하는 것", type: "consult" },
+    ]
+  },
+  {
+    text: "불확실한 상황에 놓였을 때, 나는…",
+    options: [
+      { text: "데이터를 모아 논리적으로 판단한다.", type: "consult" },
+      { text: "수치와 확률로 리스크를 직접 계산해본다.", type: "finance" },
+      { text: "일단 움직이며 빠르게 피벗한다.", type: "startup" },
+      { text: "기존 매뉴얼과 선례를 참고해 안정적으로 처리한다.", type: "corp" },
+    ]
+  },
+  {
+    text: "내가 선호하는 업무 환경은?",
+    options: [
+      { text: "힘들어도 성과만큼 보상이 확실한 환경", type: "finance" },
+      { text: "체계적인 조직, 명확한 직급과 역할", type: "corp" },
+      { text: "자유롭고 빠르게 변하는 조직", type: "startup" },
+      { text: "프로젝트 단위로 움직이는 팀, 다양한 클라이언트", type: "consult" },
+    ]
+  },
+  {
+    text: "교수님이 \"자유롭게 주제를 정하세요\"라고 하면, 나는…",
+    options: [
+      { text: "남들이 안 해본 독특한 주제에 도전한다.", type: "startup" },
+      { text: "데이터나 통계를 활용할 수 있는 주제를 고른다.", type: "finance" },
+      { text: "무난하고 검증된 주제로 안정적으로 간다.", type: "corp" },
+      { text: "여러 자료를 모아 가장 논리적인 주제를 고른다.", type: "consult" },
+    ]
+  },
+  {
+    text: "학교 팀플에서 내가 자연스럽게 맡게 되는 역할은?",
+    options: [
+      { text: "자료 조사하고 내용 구성하는 역할", type: "consult" },
+      { text: "아이디어 내고 발표 방향 잡는 역할", type: "startup" },
+      { text: "데이터 분석, 그래프/수치 해석 파트", type: "finance" },
+      { text: "전체 일정 관리하고 팀원들 챙기는 역할", type: "corp" },
+    ]
+  },
+  {
+    text: "나에게 '성공'이란?",
+    options: [
+      { text: "치열하게 일하고, 그에 걸맞은 연봉과 커리어를 갖는 것", type: "finance" },
+      { text: "내가 만든 것이 세상에 영향을 미치는 것", type: "startup" },
+      { text: "사회적으로 인정받는 안정적인 커리어", type: "corp" },
+      { text: "복잡한 문제를 풀었을 때의 지적 만족감", type: "consult" },
+    ]
+  },
+  {
+    text: "친구들이 나를 한 마디로 표현한다면?",
+    options: [
+      { text: "\"독하게 파고드는 애, 목표 세우면 끝까지 하는 애\"", type: "finance" },
+      { text: "\"믿음직하고 책임감 있는 애\"", type: "corp" },
+      { text: "\"아이디어 넘치고 행동력 있는 애\"", type: "startup" },
+      { text: "\"분석적이고 논리적인 애\"", type: "consult" },
+    ]
+  },
+  {
+    text: "갑자기 공모전 팀원 합류 요청이 왔다. 나는?",
+    options: [
+      { text: "재밌을 것 같으면 일단 하고 본다.", type: "startup" },
+      { text: "데이터 분석이나 수치 파트가 있으면 내가 맡겠다고 한다.", type: "finance" },
+      { text: "주제와 전략이 탄탄한지 먼저 살펴본다.", type: "consult" },
+      { text: "일정과 역할 분담부터 확인한다.", type: "corp" },
+    ]
+  },
+  {
+    text: "과제나 프로젝트를 마무리할 때, 나는…",
+    options: [
+      { text: "논리적 흐름과 구성을 끝까지 다듬는다.", type: "consult" },
+      { text: "처음 계획한 대로 완성도 있게 마무리한다.", type: "corp" },
+      { text: "제출 직전까지 더 좋은 아이디어를 넣으려 한다.", type: "startup" },
+      { text: "수치나 데이터가 정확한지 마지막으로 꼼꼼히 검증한다.", type: "finance" },
+    ]
+  }
+];
+
+const results = {
+  corp: {
+    eyebrow: "유형 결과 · 대기업",
+    emoji: "🏢",
+    title: "대기업\n인재형",
+    subtitle: "안정 속에서 성장하는 전략가",
+    desc: "당신은 체계와 안정을 기반으로 꾸준히 성과를 쌓아가는 유형입니다. 대규모 조직 안에서 역할을 명확히 하고, 프로세스를 개선하며, 장기적인 커리어를 설계하는 데 능합니다. 브랜드와 복지가 탄탄한 대기업이 당신의 역량을 최대로 발휘할 수 있는 무대입니다.",
+    traits: ["#조직력", "#책임감", "#체계적", "#장기전략", "#팀워크"],
+    theme: "theme-corp"
+  },
+  consult: {
+    eyebrow: "유형 결과 · 컨설팅",
+    emoji: "📊",
+    title: "전략\n컨설턴트형",
+    subtitle: "논리로 문제를 분해하는 설득가",
+    desc: "당신은 복잡한 비즈니스 문제를 구조적으로 분석하고 논리로 설득하는 데 뛰어납니다. 데이터보다는 프레임워크와 인사이트로 상대를 납득시키는 것을 즐기는 유형으로, 전략 컨설팅이나 경영 자문 환경에서 가장 빛을 발합니다.",
+    traits: ["#논리적사고", "#구조화", "#설득력", "#지적호기심", "#멀티태스킹"],
+    theme: "theme-consult"
+  },
+  finance: {
+    eyebrow: "유형 결과 · 금융권",
+    emoji: "💰",
+    title: "금융권\n전문가형",
+    subtitle: "치열하게 일하고 확실하게 보상받는 사람",
+    desc: "당신은 숫자와 데이터로 가치를 판단하고, 그 노력이 명확한 성과로 돌아오는 환경에서 가장 동기부여됩니다. 하드워킹을 당연하게 여기고, 그만큼의 보상을 추구하는 성향으로 투자은행·자산운용·리서치 등 금융권 커리어와 잘 맞습니다.",
+    traits: ["#수치분석", "#하드워킹", "#성과지향", "#현실적", "#집중력"],
+    theme: "theme-finance"
+  },
+  startup: {
+    eyebrow: "유형 결과 · 창업/스타트업",
+    emoji: "🚀",
+    title: "창업가\n정신형",
+    subtitle: "아이디어를 현실로 만드는 실행가",
+    desc: "당신은 불확실함을 두려워하지 않고 빠르게 실행하며 배우는 유형입니다. 기존 방식에 얽매이지 않고 자신만의 아이디어로 새로운 가치를 만드는 것을 즐깁니다. 스타트업 또는 직접 창업을 통해 가장 큰 성취감을 느낄 것입니다.",
+    traits: ["#실행력", "#창의성", "#리스크수용", "#자기주도", "#혁신"],
+    theme: "theme-startup"
+  }
+};
+
+let currentQ = 0;
+let counts = { corp: 0, consult: 0, finance: 0, startup: 0 };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = '';
+}
+
+function startTest() {
+  currentQ = 0;
+  counts = { corp: 0, consult: 0, finance: 0, startup: 0 };
+  showScreen('screen-question');
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[currentQ];
+  const total = questions.length;
+
+  document.getElementById('q-num').textContent = `Q${currentQ + 1} / ${total}`;
+  document.getElementById('q-fill').style.width = `${(currentQ / total) * 100}%`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => pick(opt.type, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function pick(type, btn) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  setTimeout(() => {
+    counts[type]++;
+    currentQ++;
+    if (currentQ < questions.length) {
+      renderQ();
+    } else {
+      showResult();
+    }
+  }, 280);
+}
+
+function showResult() {
+  // 가장 많이 나온 유형 하나 선택 (동점이면 랜덤)
+  const max = Math.max(...Object.values(counts));
+  const winners = Object.keys(counts).filter(k => counts[k] === max);
+  const winner = winners[Math.floor(Math.random() * winners.length)];
+  const res = results[winner];
+
+  const wrap = document.getElementById('result-wrap');
+  wrap.className = `result-wrap ${res.theme}`;
+
+  document.getElementById('result-eyebrow').textContent = res.eyebrow;
+  document.getElementById('result-emoji').textContent = res.emoji;
+  document.getElementById('result-title').textContent = res.title;
+  document.getElementById('result-subtitle').textContent = res.subtitle;
+  document.getElementById('result-desc').textContent = res.desc;
+
+  const traitsEl = document.getElementById('result-traits');
+  traitsEl.innerHTML = '';
+  res.traits.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'trait';
+    span.textContent = t;
+    traitsEl.appendChild(span);
+  });
+
+  showScreen('screen-result');
+}
+
+function restart() {
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
